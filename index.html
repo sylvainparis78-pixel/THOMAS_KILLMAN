@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Les 5 Attitudes de la Négociation sur Chantier</title>
+
+<style>
+:root {
+    --bleu: #2E6CA4;
+    --vert: #2E8B57;
+    --rouge: #D9534F;
+    --gris: #ECEFF3;
+    --contexte-bg: #EAEFF5;
+    
+    /* Couleurs des 5 attitudes basées sur le modèle Thomas-Kilmann */
+    --nego-competition: #E57373;   /* Rouge / Orange compétition */
+    --nego-collaboration: #64B5F6; /* Bleu collaboration */
+    --nego-compromis: #FFD54F;    /* Jaune compromis */
+    --nego-evitement: #90A4AE;    /* Gris évitement */
+    --nego-soumission: #81C784;   /* Vert soumission */
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--gris);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    color: #333;
+    overflow-y: auto; 
+}
+
+.app-container {
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.logo {
+    display: block;
+    margin: 10px auto 15px auto;
+    width: 70px;
+    mix-blend-mode: multiply;
+}
+
+.card {
+    background: white;
+    border-radius: 18px;
+    padding: 20px 15px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.08);
+    margin-bottom: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: var(--bleu);
+    font-size: 1.6rem;
+    margin-top: 0;
+    margin-bottom: 15px;
+    line-height: 1.3;
+}
+
+.situation-context {
+    background: var(--contexte-bg);
+    border-left: 5px solid var(--bleu);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-style: italic;
+    line-height: 1.4;
+    margin-bottom: 15px;
+    color: #444;
+}
+
+.question-text {
+    font-size: 1.2rem;
+    line-height: 1.5;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 25px;
+    color: #111;
+}
+
+.answers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.answer-btn {
+    background: #E7ECF2;
+    padding: 16px 10px;
+    border-radius: 12px;
+    font-size: 1.25rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+/* Liserés épais et bien visibles pour chaque attitude */
+.btn-competition {
+    border: 4px solid var(--nego-competition);
+    color: #c62828;
+}
+
+.btn-collaboration {
+    border: 4px solid var(--nego-collaboration);
+    color: #1565C0;
+}
+
+.btn-compromis {
+    border: 4px solid var(--nego-compromis);
+    color: #F57F17;
+}
+
+.btn-evitement {
+    border: 4px solid var(--nego-evitement);
+    color: #37474F;
+}
+
+.btn-soumission {
+    border: 4px solid var(--nego-soumission);
+    color: #2E7D32;
+}
+
+.answer-btn:active {
+    background: #D8E3EE;
+}
+
+/* Validation */
+.correct {
+    background: var(--vert) !important;
+    border-color: var(--vert) !important;
+    color: white !important;
+}
+
+.incorrect {
+    background: var(--rouge) !important;
+    border-color: var(--rouge) !important;
+    color: white !important;
+}
+
+.bottom-zone {
+    margin-top: 15px;
+}
+
+.feedback {
+    display: none;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 1.15rem;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.success {
+    background: #E9F8EE;
+    color: var(--vert);
+    border: 2px solid var(--vert);
+}
+
+.error {
+    background: #FDECEC;
+    color: var(--rouge);
+    border: 2px solid var(--rouge);
+}
+
+.justification {
+    display: none;
+    background: #F8F9FB;
+    border-left: 4px solid var(--bleu);
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    line-height: 1.4;
+}
+
+.next-zone {
+    display: none;
+    text-align: center;
+    margin-top: 20px;
+}
+
+.start-btn, .next-btn {
+    background: var(--bleu);
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 12px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+}
+
+.restart-btn {
+    margin-top: 10px;
+    border: none;
+    background: var(--rouge);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.progress-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.progress {
+    height: 10px;
+    background: #d9dee5;
+    border-radius: 10px;
+    flex-grow: 1;
+    margin-right: 15px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--bleu);
+    transition: .4s;
+}
+
+.question-number {
+    color: var(--bleu);
+    font-weight: bold;
+    font-size: 1rem;
+    white-space: nowrap;
+}
+
+.screen-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.screen-text {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.screen-media {
+    text-align: center;
+    margin-top: 10px;
+}
+
+.screen-media img {
+    width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 12px;
+}
+
+.victory {
+    color: var(--vert);
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+    text-align: center;
+}
+
+.subtitle {
+    color: var(--bleu);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<img src="logo-sylp.jpg" class="logo" alt="Logo">
+
+<div class="app-container">
+
+    <!-- ÉCRAN D'ACCUEIL -->
+    <div id="startScreen" class="card">
+        <h1>Les 5 Attitudes de la Négociation</h1>
+        <div class="screen-layout">
+            <div class="screen-media">
+                <img src="nego.png" alt="Attitudes de négociation">
+            </div>
+            <div class="screen-text">
+                <p>Analysez les comportements sur le terrain à travers 12 situations concrètes de gestion de chantier et de coactivité.</p>
+                <p style="color: var(--bleu); font-weight: 600;">💡 En fin de parcours, découvrez les fondements théoriques de ce modèle appliqué aux conflits.</p>
+                <button class="start-btn" onclick="startQuiz()" style="margin-top: 15px;">Démarrer le questionnaire</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN DU QUIZ -->
+    <div id="quizScreen" class="card" style="display:none;">
+        <div class="progress-container">
+            <div class="progress">
+                <div id="progressBar" class="progress-bar"></div>
+            </div>
+            <div id="questionNumber" class="question-number"></div>
+        </div>
+
+        <div id="situationContext" class="situation-context"></div>
+        <div id="questionText" class="question-text"></div>
+        <div id="answers" class="answers-list"></div>
+
+        <div class="bottom-zone">
+            <div id="feedback" class="feedback"></div>
+            <div id="justification" class="justification"></div>
+            <div id="nextZone" class="next-zone">
+                <button class="next-btn" onclick="nextQuestion()">Question suivante</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ÉCRAN DE FIN (THOMAS & KILMANN) -->
+    <div id="resultScreen" class="card" style="display:none;">
+        <h1>Modèle Thomas-Kilmann</h1>
+        <div class="screen-layout">
+            <div class="victory">🎉 PARCOURS RÉUSSI !</div>
+            <div class="subtitle">Élargissement à la gestion de conflits</div>
+            
+            <div class="screen-media">
+                <img src="nego.png" alt="Modèle Thomas-Kilmann">
+            </div>
+
+            <div class="screen-text" style="text-align: left; margin-top: 10px; font-size: 1rem;">
+                <p>Ces 5 attitudes de négociation proviennent directement des travaux des chercheurs <strong>Kenneth Thomas</strong> et <strong>Ralph Kilmann</strong> (TKI - <em>Thomas-Kilmann Conflict Mode Instrument</em>).</p>
+                <p>Ce modèle formalise la gestion des conflits selon deux axes majeurs :</p>
+                <ul>
+                    <li><strong>L'assertivité :</strong> La volonté de satisfaire ses propres besoins.</li>
+                    <li><strong>La coopération :</strong> La volonté de satisfaire les besoins de l'autre partie.</li>
+                </ul>
+                <p style="color: #444; background: #F0F4F8; padding: 10px; border-radius: 8px; border-left: 4px solid var(--bleu);">
+                    <strong>Extension managériale :</strong> Il n'y a pas de "mauvaise" attitude. Un bon leader sait basculer d'un mode à l'autre : la <strong>compétition</strong> pour faire respecter la sécurité vitale, la <strong>collaboration</strong> pour bâtir des processus durables, ou l'<strong>évitement</strong> pour désamorcer une situation d'urgence émotionnelle avant d'en reparler à tête reposée.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const baseQuestions = [
+    {
+        context: "Coactivité et matériel de levage",
+        question: "« Écoute, si on décale notre intervention d'une heure, est-ce qu'on peut utiliser votre échafaudage roulant pour avancer sur une autre section, et en échange on vous laisse la zone libre toute la matinée ? »",
+        answer: "COLLABORATION",
+        justification: "C'est une démarche 'Gagnant/Gagnant'. Au lieu de simplement diviser le temps (compromis) ou de se disputer, le chef de chantier trouve une solution créative et partagée qui maximise l'efficacité des deux entreprises sans que personne ne perde de temps."
+    },
+    {
+        context: "Gestion des plannings (Sujet Financier 1/2)",
+        question: "« D'accord pour ce samedi si on veut tenir le jalon, mais on ne compte qu'une demi-journée en heures sup majorées, et je récupère l'autre moitié en repos compensateur le mois prochain pour ne pas exploser ton budget. »",
+        answer: "COMPROMIS",
+        justification: "Chacun fait un pas vers l'autre ('couper la poire en deux'). Le conducteur de travaux obtient son samedi de travail, et le chef d'équipe préserve son budget tout en valorisant l'effort de ses gars. Tout le monde lâche un peu de terrain pour avancer."
+    },
+    {
+        context: "Port des EPI sur le chantier",
+        question: "« C'est la troisième fois. Soit ton gars met ses EPI immédiatement, soit il quitte le chantier maintenant. Je ne négocie pas la sécurité ici. »",
+        answer: "COMPÉTITION",
+        justification: "C'est un rapport de force assumé ('Gagnant/Perdant'). Sur les sujets non négociables comme la sécurité, la tolérance zéro ou les règles strictes du site, l'attitude de compétition (imposer sa règle sans concession) est indispensable."
+    },
+    {
+        context: "Modification de dernière minute par le client",
+        question: "Pour ne pas froisser ce client historique et maintenir une excellente relation, le chef de chantier soupire et dit : « Bon, d'accord, on va vous faire ça cet après-midi, ne vous inquiétez pas. » sans demander de contrepartie.",
+        answer: "SOUMISSION",
+        justification: "Le chef de chantier fait passer la relation avec le client avant son propre intérêt à court terme (le temps passé). Il cède à la demande pour préserver le lien commercial."
+    },
+    {
+        context: "Conflit d'humeur dans l'équipe",
+        question: "« Stop tous les deux. Vous rangez vos outils, on finit la journée là-dessus. Vous rentrez chez vous et on s'assoit demain matin à 7h30 dans la cabane de chantier pour régler ça à tête reposée. »",
+        answer: "ÉVITEMENT",
+        justification: "Le chef d'équipe choisit délibérément de reporter la discussion. Face à des émotions trop fortes, la fuite ou l'évitement temporaire est une stratégie intelligente pour éviter que le conflit n'empire avant d'ouvrir une vraie négociation."
+    },
+    {
+        context: "Emplacement de la zone de stockage",
+        question: "« Si on prend la moitié de notre zone là-bas et qu'on s'installe plutôt dans le couloir B qui est vide pour 2 semaines, ça nous évite des manutentions dangereuses et on libère l'accès principal pour la livraison du plombier. »",
+        answer: "COLLABORATION",
+        justification: "On résout le problème de fond en intégrant les contraintes de l'autre (l'OPC veut les accès libres, EQUANS veut de la proximité). C'est une solution constructive et intelligente qui convient parfaitement aux deux parties."
+    },
+    {
+        context: "Prêt d'outillage entre équipes",
+        question: "« Écoute, on fait nos trois perçages ce matin jusqu'à 10h30, ensuite on te la passe jusqu'à la pause de midi, et on la récupère à 13h pour finir notre tâche. »",
+        answer: "COMPROMIS",
+        justification: "On partage la ressource et le temps de manière équitable. Personne n'a tout ce qu'il veut quand il veut, mais chacun obtient de quoi avancer dans son travail."
+    },
+    {
+        context: "Validation de Travaux Supps (Sujet Financier 2/2)",
+        question: "« Regardez le CCTP ligne 4.2 : cette liaison n'y figure pas. Mes gars ont déjà tiré le câble. Soit vous signez le bon de commande de 1 500 € maintenant, soit je donne l'ordre de débrancher et de consigner cette ligne pour le CONSUEL. »",
+        answer: "COMPÉTITION",
+        justification: "Le chef de chantier utilise un rapport de force contractuel et légal. Le budget et le droit d'EQUANS sont prioritaires, il n'y a pas de place pour la concession face à de la mauvaise foi sur un sujet financier."
+    },
+    {
+        context: "Nettoyage du chantier",
+        question: "Fatigué de se disputer chaque vendredi et voulant partir tôt, il dit à ses gars : « Laissez tomber, passez un coup de balai rapide sur leurs cartons qu'on en finisse et qu'on puisse charger le camion. »",
+        answer: "SOUMISSION",
+        justification: "Le chef d'équipe choisit de céder et de faire le travail d'un autre pour acheter la paix sociale à court terme et éviter un conflit fastidieux en fin de semaine."
+    },
+    {
+        context: "Problème d'accès aux plans à jour",
+        question: "Plutôt que de s'énerver au téléphone ou de deviner les schémas au risque de faire des erreurs, il décide d'affecter immédiatement son équipe sur la pose de conduits basiques dans une autre zone en attendant le lendemain.",
+        answer: "ÉVITEMENT",
+        justification: "Face à un manque d'informations fiables, le chef de chantier refuse d'entrer dans une négociation stérile ou risquée. Il contourne le problème temporairement (évitement) en déplaçant son activité là où il n'y a pas de conflit de données."
+    },
+    {
+        context: "Utilisation des places de parking de la base vie",
+        question: "« On fait un roulement. Ceux qui ont le gros matériel lourd cette semaine prennent les badges. Le 4ème se gare dehors mais on l'aide tous à décharger ses caisses à outils le matin avec le chariot pour que ce soit sécurisé. »",
+        answer: "COLLABORATION",
+        justification: "Au lieu de se disputer les badges (compétition) ou de laisser quelqu'un galérer seul, l'équipe trouve une organisation solidaire qui répond au besoin de sécurité de tout le monde."
+    },
+    {
+        context: "Planification des congés de fin d'année",
+        question: "Après discussion, il tranche : « L'un prend Noël et l'autre prend le Nouvel An. Et l'année prochaine, on inversera les rôles. »",
+        answer: "COMPROMIS",
+        justification: "On sépare les avantages de manière équitable au milieu. Chacun doit concéder une partie de ses vacances idéales, mais chacun obtient également une partie de ce qu'il voulait, avec une règle de justice à long terme."
+    }
+];
+
+let questions = [];
+let currentQuestion = 0;
+
+const optionsGlobal = [
+    { text: "COMPÉTITION", class: "btn-competition" },
+    { text: "COLLABORATION", class: "btn-collaboration" },
+    { text: "COMPROMIS", class: "btn-compromis" },
+    { text: "ÉVITEMENT", class: "btn-evitement" },
+    { text: "SOUMISSION", class: "btn-soumission" }
+];
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function startQuiz() {
+    questions = shuffleArray([...baseQuestions]);
+    currentQuestion = 0;
+    
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("quizScreen").style.display = "block";
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = questions[currentQuestion];
+
+    document.getElementById("questionNumber").innerHTML = "Situation " + (currentQuestion + 1) + " / " + questions.length;
+    document.getElementById("situationContext").innerHTML = q.context;
+    document.getElementById("questionText").innerHTML = q.question;
+
+    document.getElementById("feedback").style.display = "none";
+    document.getElementById("justification").style.display = "none";
+    document.getElementById("nextZone").style.display = "none";
+
+    let html = "";
+    optionsGlobal.forEach(choice => {
+        html += `<button class="answer-btn ${choice.class}" onclick="checkAnswer('${choice.text}')">${choice.text}</button>`;
+    });
+    document.getElementById("answers").innerHTML = html;
+
+    document.getElementById("progressBar").style.width = ((currentQuestion) / questions.length) * 100 + "%";
+}
+
+function checkAnswer(choice) {
+    const q = questions[currentQuestion];
+
+    document.querySelectorAll(".answer-btn").forEach(btn => {
+        btn.disabled = true;
+        if (btn.innerText === q.answer) {
+            btn.classList.add("correct");
+        } else if (btn.innerText === choice) {
+            btn.classList.add("incorrect");
+        }
+    });
+
+    const feedback = document.getElementById("feedback");
+    feedback.style.display = "block";
+
+    const justification = document.getElementById("justification");
+    justification.style.display = "block";
+    justification.innerHTML = "<strong>Analyse terrain :</strong> " + q.justification;
+
+    if (choice === q.answer) {
+        feedback.className = "feedback success";
+        feedback.innerHTML = "✅ Excellente analyse !";
+        document.getElementById("nextZone").style.display = "block";
+    } else {
+        feedback.className = "feedback error";
+        feedback.innerHTML = `❌ Mauvaise analyse<br><button class="restart-btn" onclick="restartQuiz()">Recommencer le test</button>`;
+    }
+    
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function restartQuiz() {
+    questions = shuffleArray([...baseQuestions]);
+    currentQuestion = 0;
+    loadQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextQuestion() {
+    currentQuestion++;
+    if (currentQuestion >= questions.length) {
+        document.getElementById("quizScreen").style.display = "none";
+        document.getElementById("resultScreen").style.display = "block";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+    }
+    loadQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+
+</body>
+</html>
