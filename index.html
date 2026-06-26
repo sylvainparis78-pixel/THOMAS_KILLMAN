@@ -17,8 +17,8 @@
     /* Couleurs des 5 attitudes basées sur le modèle Thomas-Kilmann */
     --nego-competition: #E57373;   /* Rouge / Orange compétition */
     --nego-collaboration: #64B5F6; /* Bleu collaboration */
-    --nego-compromis: #FFD54F;    /* Jaune compromis */
-    --nego-evitement: #90A4AE;    /* Gris évitement */
+    --nego-compromis: #FFD54F;     /* Jaune compromis */
+    --nego-evitement: #90A4AE;     /* Gris évitement */
     --nego-soumission: #81C784;   /* Vert soumission */
 }
 
@@ -284,6 +284,46 @@ h1 {
     margin-bottom: 15px;
     text-align: center;
 }
+
+/* Nouveaux styles pour la sélection du nombre de situations */
+.config-zone {
+    margin: 15px 0;
+    text-align: center;
+    background: #F8F9FB;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid #E2E8F0;
+}
+
+.config-zone label {
+    font-weight: 600;
+    color: var(--bleu);
+    display: block;
+    margin-bottom: 8px;
+}
+
+.config-input {
+    width: 70px;
+    padding: 8px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    text-align: center;
+    border: 2px solid var(--bleu);
+    border-radius: 8px;
+    color: var(--bleu);
+}
+
+.input-error-msg {
+    display: none;
+    color: var(--rouge);
+    background: #FDECEC;
+    border: 1px solid var(--rouge);
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    margin-top: 10px;
+}
 </style>
 </head>
 
@@ -293,7 +333,6 @@ h1 {
 
 <div class="app-container">
 
-    <!-- ÉCRAN D'ACCUEIL -->
     <div id="startScreen" class="card">
         <h1>Les 5 Attitudes de la Négociation</h1>
         <div class="screen-layout">
@@ -301,14 +340,20 @@ h1 {
                 <img src="nego.png" alt="Attitudes de négociation">
             </div>
             <div class="screen-text">
-                <p>Analysez les comportements sur le terrain à travers 12 situations concrètes de gestion de chantier et de coactivité.</p>
+                <p>Analysez les comportements sur le terrain à travers des situations concrètes de gestion de chantier et de coactivité.</p>
+                
+                <div class="config-zone">
+                    <label for="situationsCount">Nombre de situations à traiter :</label>
+                    <input type="number" id="situationsCount" class="config-input" value="6" min="1" max="12">
+                    <div id="inputError" class="input-error-msg">⚠️ Veuillez saisir un nombre entre 1 et 12.</div>
+                </div>
+
                 <p style="color: var(--bleu); font-weight: 600;">💡 En fin de parcours, découvrez les fondements théoriques de ce modèle appliqué aux conflits.</p>
                 <button class="start-btn" onclick="startQuiz()" style="margin-top: 15px;">Démarrer le questionnaire</button>
             </div>
         </div>
     </div>
 
-    <!-- ÉCRAN DU QUIZ -->
     <div id="quizScreen" class="card" style="display:none;">
         <div class="progress-container">
             <div class="progress">
@@ -330,12 +375,11 @@ h1 {
         </div>
     </div>
 
-    <!-- ÉCRAN DE FIN (THOMAS & KILMANN) -->
     <div id="resultScreen" class="card" style="display:none;">
         <h1>Modèle Thomas-Kilmann</h1>
         <div class="screen-layout">
             <div class="victory">🎉 PARCOURS RÉUSSI !</div>
-            <div class="subtitle">Élargissement à la gestion de conflits</div>
+            <div id="finalSubtitle" class="subtitle">Élargissement à la gestion de conflits</div>
             
             <div class="screen-media">
                 <img src="nego.png" alt="Modèle Thomas-Kilmann">
@@ -367,7 +411,7 @@ const baseQuestions = [
     },
     {
         context: "Gestion des plannings (Sujet Financier 1/2)",
-        question: "« D'accord pour ce samedi si on veut tenir le jalon, mais on ne compte qu'une demi-journée en heures sup majorées, et je récupère l'autre moitié en repos compensateur le mois prochain pour ne pas exploser ton budget. »",
+        question: "« D'accord pour ce samedi si on veut tenir le jalon, mais on ne compte qu'une demi-journée en heures sup majorées, et je recuperè l'autre moitié en repos compensateur le mois prochain pour ne pas exploser ton budget. »",
         answer: "COMPROMIS",
         justification: "Chacun fait un pas vers l'autre ('couper la poire en deux'). Le conducteur de travaux obtient son samedi de travail, et le chef d'équipe préserve son budget tout en valorisant l'effort de ses gars. Tout le monde lâche un peu de terrain pour avancer."
     },
@@ -381,7 +425,7 @@ const baseQuestions = [
         context: "Modification de dernière minute par le client",
         question: "Pour ne pas froisser ce client historique et maintenir une excellente relation, le chef de chantier soupire et dit : « Bon, d'accord, on va vous faire ça cet après-midi, ne vous inquiétez pas. » sans demander de contrepartie.",
         answer: "SOUMISSION",
-        justification: "Le chef de chantier fait passer la relation avec le client avant son propre intérêt à court terme (le temps passé). Il cède à la demande pour préserver le lien commercial."
+        justification: "Le chef de chantier fait passer la relation avec le client avant son propre intérêt à court terme (le temps passé). Il cède à la demande pour préserve le lien commercial."
     },
     {
         context: "Conflit d'humeur dans l'équipe",
@@ -453,7 +497,23 @@ function shuffleArray(array) {
 }
 
 function startQuiz() {
-    questions = shuffleArray([...baseQuestions]);
+    const inputCount = document.getElementById("situationsCount");
+    const errorMsg = document.getElementById("inputError");
+    const countValue = parseInt(inputCount.value, 10);
+
+    // Validation de la saisie (entre 1 et 12)
+    if (isNaN(countValue) || countValue < 1 || countValue > 12) {
+        errorMsg.style.display = "block";
+        inputCount.focus();
+        return; // Stoppe le processus
+    }
+
+    errorMsg.style.display = "none"; // Masque l'erreur si valide
+
+    // Mélange et tronque le tableau selon la valeur choisie
+    const shuffled = shuffleArray([...baseQuestions]);
+    questions = shuffled.slice(0, countValue);
+    
     currentQuestion = 0;
     
     document.getElementById("startScreen").style.display = "none";
@@ -513,7 +573,10 @@ function checkAnswer(choice) {
 }
 
 function restartQuiz() {
-    questions = shuffleArray([...baseQuestions]);
+    const countValue = parseInt(document.getElementById("situationsCount").value, 10) || 6;
+    const shuffled = shuffleArray([...baseQuestions]);
+    questions = shuffled.slice(0, countValue);
+    
     currentQuestion = 0;
     loadQuestion();
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -522,6 +585,9 @@ function restartQuiz() {
 function nextQuestion() {
     currentQuestion++;
     if (currentQuestion >= questions.length) {
+        // Met à jour la description sur l'écran de fin
+        document.getElementById("finalSubtitle").innerHTML = "Analyse complétée sur " + questions.length + " situations de gestion de conflits.";
+        
         document.getElementById("quizScreen").style.display = "none";
         document.getElementById("resultScreen").style.display = "block";
         window.scrollTo({ top: 0, behavior: 'smooth' });
