@@ -215,6 +215,17 @@ h1 {
     cursor: pointer;
 }
 
+.retry-btn {
+    margin-top: 10px;
+    border: none;
+    background: var(--bleu);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+}
+
 .progress-container {
     display: flex;
     align-items: center;
@@ -566,10 +577,20 @@ function checkAnswer(choice) {
         document.getElementById("nextZone").style.display = "block";
     } else {
         feedback.className = "feedback error";
-        feedback.innerHTML = `❌ Mauvaise analyse<br><button class="restart-btn" onclick="restartQuiz()">Recommencer le test</button>`;
+        // Si le nombre total de questions (12) a été sélectionné, réinitialiser la question en cours
+        if (questions.length === baseQuestions.length) {
+            feedback.innerHTML = `❌ Mauvaise analyse<br><button class="retry-btn" onclick="retryQuestion()">Réessayer la question</button>`;
+        } else {
+            feedback.innerHTML = `❌ Mauvaise analyse<br><button class="restart-btn" onclick="restartQuiz()">Recommencer le test</button>`;
+        }
     }
     
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+}
+
+function retryQuestion() {
+    loadQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function restartQuiz() {
